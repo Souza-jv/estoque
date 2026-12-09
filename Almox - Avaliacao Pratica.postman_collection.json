@@ -1,0 +1,1204 @@
+{
+  "info": {
+    "_postman_id": "7d3f1c2a-5b6e-4a8f-9c0d-1e2f3a4b5c6d",
+    "name": "Almox - Avaliação Prática (banco de dados)",
+    "description": "Coleção padrão da avaliação prática de Programação de Aplicativos — SENAI.\n\nImporte, ligue a API (python -m uvicorn main:app --reload) e rode as pastas 0 a 5 na ordem. Depois de reiniciar a API, rode a pasta 6.\n\nVocê não precisa digitar nada: endereços, corpos e tokens já estão prontos. Os testes de cada requisição aparecem na aba Test Results (verde = passou, vermelho = falhou).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Roda antes de TODA requisição da coleção.",
+          "// Se a requisição usa o token de alguém e esse login ainda não foi feito,",
+          "// o Postman para aqui e avisa o que fazer.",
+          "if (pm.request.auth && pm.request.auth.type === \"bearer\") {",
+          "    const bruto = pm.request.auth.parameters().get(\"token\") || \"\";",
+          "    const nome = bruto.replace(\"{{\", \"\").replace(\"}}\", \"\");",
+          "    if (nome && !pm.variables.get(nome)) {",
+          "        pm.test(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar (\" + nome + \" está vazio)\", function () {",
+          "            pm.expect.fail(\"A requisição não foi enviada.\");",
+          "        });",
+          "        pm.execution.skipRequest();",
+          "    }",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - Antes de tudo",
+      "description": "Confere se a API está ligada.",
+      "item": [
+        {
+          "name": "T01 A API está ligada?",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/saude",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "saude"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T01 · Status 200 (a API respondeu)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"T01 · Resposta {\\\"status\\\": \\\"ok\\\"}\", function () {",
+                  "    pm.expect(pm.response.json().status).to.eql(\"ok\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1 - Entrar",
+      "description": "Faz o login das três pessoas e guarda os tokens. Rode sempre antes das outras pastas e de novo sempre que a API for reiniciada.",
+      "item": [
+        {
+          "name": "T02 Entrar como Ana (1001)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Faz o login de Ana e guarda o token em token_ana.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"matricula\": \"1001\",\n    \"senha\": \"senai123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T02 · Status 200 (login aceito)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    // guarda o token: as próximas requisições usam {{token_ana}}",
+                  "    pm.collectionVariables.set(\"token_ana\", pm.response.json().token);",
+                  "    pm.test(\"T02 · Token guardado em token_ana\", function () {",
+                  "        pm.expect(pm.collectionVariables.get(\"token_ana\")).to.have.lengthOf.above(10);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T03 Entrar como Bruno (1002)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Faz o login de Bruno e guarda o token em token_bruno.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"matricula\": \"1002\",\n    \"senha\": \"senai123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T03 · Status 200 (login aceito)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    // guarda o token: as próximas requisições usam {{token_bruno}}",
+                  "    pm.collectionVariables.set(\"token_bruno\", pm.response.json().token);",
+                  "    pm.test(\"T03 · Token guardado em token_bruno\", function () {",
+                  "        pm.expect(pm.collectionVariables.get(\"token_bruno\")).to.have.lengthOf.above(10);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T04 Entrar como Carla (1003)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Faz o login de Carla e guarda o token em token_carla.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"matricula\": \"1003\",\n    \"senha\": \"senai123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T04 · Status 200 (login aceito)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    // guarda o token: as próximas requisições usam {{token_carla}}",
+                  "    pm.collectionVariables.set(\"token_carla\", pm.response.json().token);",
+                  "    pm.test(\"T04 · Token guardado em token_carla\", function () {",
+                  "        pm.expect(pm.collectionVariables.get(\"token_carla\")).to.have.lengthOf.above(10);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 - Ler do banco",
+      "description": "Os pedidos de exemplo que já estavam no banco aparecem pela API?",
+      "item": [
+        {
+          "name": "T05 Listar pedidos (Ana)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ana}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T05 · Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"T05 · A lista tem a 2026-0001 e a 2026-0002, que vêm do banco\", function () {",
+                  "    const numeros = pm.response.json().map(function (p) { return p.numero; });",
+                  "    pm.expect(numeros).to.include.members([\"2026-0001\", \"2026-0002\"]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T06 Ver a 2026-0001 (Ana)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/2026-0001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "2026-0001"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ana}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T06 · Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    const r = pm.response.json();",
+                  "    pm.test(\"T06 · Status do pedido: solicitado\", function () {",
+                  "        pm.expect(r.status).to.eql(\"solicitado\");",
+                  "    });",
+                  "    pm.test(\"T06 · 2 itens (P002 e P003)\", function () {",
+                  "        pm.expect(r.itens.length).to.eql(2);",
+                  "        pm.expect(r.itens[0].codigo).to.eql(\"P002\");",
+                  "    });",
+                  "    pm.test(\"T06 · 2 linhas no histórico (aberta e aprovada)\", function () {",
+                  "        pm.expect(r.historico.length).to.eql(2);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 - Ciclo do pedido",
+      "description": "Abre um pedido e leva até entregue. O T07 guarda o número do pedido em pedido_novo; os outros usam esse número.",
+      "item": [
+        {
+          "name": "T07 Abrir pedido (Ana)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ana}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"itens\": [\n        {\n            \"codigo\": \"P004\",\n            \"quantidade\": 2\n        },\n        {\n            \"codigo\": \"P001\",\n            \"quantidade\": 5\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T07 · Status 201 (pedido criado)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const r = pm.response.json();",
+                  "    // guarda o número: os testes T09 a T13 e o T19 usam {{pedido_novo}}",
+                  "    pm.collectionVariables.set(\"pedido_novo\", r.numero);",
+                  "    pm.test(\"T07 · Número no formato 2026-0000 (\" + r.numero + \")\", function () {",
+                  "        pm.expect(r.numero).to.match(/^\\d{4}-\\d{4}$/);",
+                  "    });",
+                  "    pm.test(\"T07 · Status do pedido: aguardando_aprovacao\", function () {",
+                  "        pm.expect(r.status).to.eql(\"aguardando_aprovacao\");",
+                  "    });",
+                  "    pm.test(\"T07 · 2 itens, com o nome vindo da tabela de produtos\", function () {",
+                  "        pm.expect(r.itens.length).to.eql(2);",
+                  "        pm.expect(r.itens[0].nome).to.eql(\"Paquímetro 150 mm\");",
+                  "    });",
+                  "    pm.test(\"T07 · Histórico começa com Solicitação aberta\", function () {",
+                  "        pm.expect(r.historico[0].nota).to.eql(\"Solicitação aberta\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T08 Pedido vazio (Ana)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ana}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"itens\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T08 · Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"T08 · Mensagem: Inclua pelo menos um item.\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.eql(\"Inclua pelo menos um item.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T09 Ana tenta aprovar o próprio pedido",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}/aprovar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}",
+                "aprovar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ana}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Este teste usa o número guardado pelo T07",
+                  "if (!pm.variables.get(\"pedido_novo\")) {",
+                  "    pm.test(\"FALTA O NÚMERO DO PEDIDO: rode antes o T07, que guarda esse número\", function () {",
+                  "        pm.expect.fail(\"A requisição não foi enviada.\");",
+                  "    });",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T09 · Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"T09 · Mensagem: Só o supervisor desta solicitação pode aprová-la.\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.eql(\"Só o supervisor desta solicitação pode aprová-la.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T10 Bruno aprova",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}/aprovar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}",
+                "aprovar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_bruno}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Este teste usa o número guardado pelo T07",
+                  "if (!pm.variables.get(\"pedido_novo\")) {",
+                  "    pm.test(\"FALTA O NÚMERO DO PEDIDO: rode antes o T07, que guarda esse número\", function () {",
+                  "        pm.expect.fail(\"A requisição não foi enviada.\");",
+                  "    });",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T10 · Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    const r = pm.response.json();",
+                  "    pm.test(\"T10 · Status do pedido: solicitado\", function () {",
+                  "        pm.expect(r.status).to.eql(\"solicitado\");",
+                  "    });",
+                  "    pm.test(\"T10 · Histórico ganhou a linha Aprovada (do Bruno, 1002)\", function () {",
+                  "        const ultima = r.historico[r.historico.length - 1];",
+                  "        pm.expect(ultima.nota).to.eql(\"Aprovada\");",
+                  "        pm.expect(ultima.quem).to.eql(\"1002\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T11 Carla avança (recebido)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}/avancar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}",
+                "avancar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_carla}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Este teste usa o número guardado pelo T07",
+                  "if (!pm.variables.get(\"pedido_novo\")) {",
+                  "    pm.test(\"FALTA O NÚMERO DO PEDIDO: rode antes o T07, que guarda esse número\", function () {",
+                  "        pm.expect.fail(\"A requisição não foi enviada.\");",
+                  "    });",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T11 · Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"T11 · Status do pedido: recebido\", function () {",
+                  "    pm.expect(pm.response.json().status).to.eql(\"recebido\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T12 Carla avança (entregue)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}/avancar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}",
+                "avancar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_carla}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Este teste usa o número guardado pelo T07",
+                  "if (!pm.variables.get(\"pedido_novo\")) {",
+                  "    pm.test(\"FALTA O NÚMERO DO PEDIDO: rode antes o T07, que guarda esse número\", function () {",
+                  "        pm.expect.fail(\"A requisição não foi enviada.\");",
+                  "    });",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T12 · Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"T12 · Status do pedido: entregue\", function () {",
+                  "    pm.expect(pm.response.json().status).to.eql(\"entregue\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T13 Carla tenta avançar pedido entregue",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}/avancar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}",
+                "avancar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_carla}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Este teste usa o número guardado pelo T07",
+                  "if (!pm.variables.get(\"pedido_novo\")) {",
+                  "    pm.test(\"FALTA O NÚMERO DO PEDIDO: rode antes o T07, que guarda esse número\", function () {",
+                  "        pm.expect.fail(\"A requisição não foi enviada.\");",
+                  "    });",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T13 · Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"T13 · Mensagem: Esta solicitação não está em andamento.\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.eql(\"Esta solicitação não está em andamento.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 - Reprovar e cancelar",
+      "description": "Bruno reprova a 2026-0002, que veio do banco; a Ana abre um pedido e cancela.",
+      "item": [
+        {
+          "name": "T14 Bruno reprova a 2026-0002",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/2026-0002/reprovar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "2026-0002",
+                "reprovar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_bruno}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"motivo\": \"Já temos luvas no outro almoxarifado.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Na primeira vez: 200 e o pedido fica sem_aprovacao_gestor.",
+                  "// Se a coleção for rodada de novo, a 2026-0002 já está reprovada e a",
+                  "// resposta certa passa a ser 422. Os dois casos estão certos.",
+                  "if (pm.response.code === 422) {",
+                  "    pm.test(\"T14 · (2ª rodada) a 2026-0002 já estava reprovada: 422 está certo\", function () {",
+                  "        pm.expect(pm.response.json().detail).to.eql(\"Só dá para reprovar o que está aguardando aprovação.\");",
+                  "    });",
+                  "} else {",
+                  "    pm.test(\"T14 · Status 200\", function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "    const r = pm.response.json();",
+                  "    pm.test(\"T14 · Status do pedido: sem_aprovacao_gestor\", function () {",
+                  "        pm.expect(r.status).to.eql(\"sem_aprovacao_gestor\");",
+                  "    });",
+                  "    pm.test(\"T14 · O motivo foi para o histórico\", function () {",
+                  "        pm.expect(r.historico[r.historico.length - 1].nota).to.eql(\"Já temos luvas no outro almoxarifado.\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T15 Abrir outro pedido (Ana)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ana}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"itens\": [\n        {\n            \"codigo\": \"P003\",\n            \"quantidade\": 15\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T15 · Status 201 (pedido criado)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const r = pm.response.json();",
+                  "    // guarda o número para o T16 cancelar",
+                  "    pm.collectionVariables.set(\"pedido_cancelar\", r.numero);",
+                  "    pm.test(\"T15 · Número novo (\" + r.numero + \"), maior que o do T07\", function () {",
+                  "        pm.expect(r.numero > pm.variables.get(\"pedido_novo\")).to.eql(true);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T16 Ana cancela o pedido do T15",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_cancelar}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_cancelar}}",
+                "cancelar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ana}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"motivo\": \"Pedido feito em duplicidade.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Este teste usa o número guardado pelo T15",
+                  "if (!pm.variables.get(\"pedido_cancelar\")) {",
+                  "    pm.test(\"FALTA O NÚMERO DO PEDIDO: rode antes o T15, que guarda esse número\", function () {",
+                  "        pm.expect.fail(\"A requisição não foi enviada.\");",
+                  "    });",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T16 · Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"T16 · Status do pedido: cancelado\", function () {",
+                  "    pm.expect(pm.response.json().status).to.eql(\"cancelado\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5 - Acesso negado",
+      "description": "Pedidos que a API precisa recusar.",
+      "item": [
+        {
+          "name": "T17 Listar sem token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T17 · Status 401 (sem login não entra)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T18 Pedido que não existe (2026-9999)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/2026-9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "2026-9999"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ana}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T18 · Status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"T18 · Mensagem: Solicitação não encontrada.\", function () {",
+                  "    pm.expect(pm.response.json().detail).to.eql(\"Solicitação não encontrada.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6 - Depois de reiniciar a API",
+      "description": "Rode esta pasta DEPOIS de desligar (Ctrl+C) e ligar a API de novo. O T19a entra de novo (os tokens somem quando a API reinicia); o T19 prova que o pedido continua no banco.",
+      "item": [
+        {
+          "name": "T19a Entrar como Ana (1001)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Faz o login de Ana e guarda o token em token_ana.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"matricula\": \"1001\",\n    \"senha\": \"senai123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T19a · Status 200 (login aceito)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    // guarda o token: as próximas requisições usam {{token_ana}}",
+                  "    pm.collectionVariables.set(\"token_ana\", pm.response.json().token);",
+                  "    pm.test(\"T19a · Token guardado em token_ana\", function () {",
+                  "        pm.expect(pm.collectionVariables.get(\"token_ana\")).to.have.lengthOf.above(10);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T19 O pedido do T07 continua no banco",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ana}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Este teste usa o número guardado pelo T07",
+                  "if (!pm.variables.get(\"pedido_novo\")) {",
+                  "    pm.test(\"FALTA O NÚMERO DO PEDIDO: rode antes o T07, que guarda esse número\", function () {",
+                  "        pm.expect.fail(\"A requisição não foi enviada.\");",
+                  "    });",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T19 · Status 200 (o pedido ainda existe)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    const r = pm.response.json();",
+                  "    pm.test(\"T19 · Continua entregue\", function () {",
+                  "        pm.expect(r.status).to.eql(\"entregue\");",
+                  "    });",
+                  "    pm.test(\"T19 · Histórico com as 4 etapas, sem repetir\", function () {",
+                  "        const notas = r.historico.map(function (h) { return h.status; });",
+                  "        pm.expect(notas).to.eql([\"aguardando_aprovacao\", \"solicitado\", \"recebido\", \"entregue\"]);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token_ana",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_bruno",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_carla",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pedido_novo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pedido_cancelar",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+# testes/teste_solicitacao.py — confere o caminho de uma solicitação de compra
 from solicitacoes.solicitacao import SolicitacaoCompra
 from usuarios.usuario import Usuario
 
@@ -35,7 +36,7 @@ for h in pedido.historico:
 print("=== Outra solicitação ===")
 outro = SolicitacaoCompra("2026-0002", "Lages", ana.matricula, ana.supervisor)
 outro.adicionar_item("P001", "Luva de vaqueta", 10)
-print("Sem motivo:", outro.reprovar(bruno, ""))
+print("Sem motivo:", outro.reprovar(bruno, " "))
 print("Com motivo:", outro.reprovar(bruno, "Já temos luvas"), "|", outro.status)
 print("Ana cancela:", outro.cancelar(ana, "Não precisa mais"), "|", outro.status)
 print(outro.para_dicionario()["status"], len(outro.para_dicionario()["historico"]))

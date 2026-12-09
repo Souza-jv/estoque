@@ -1,20 +1,25 @@
-# Sistema de Almoxarifado - Controle de Estoque
+João Vitor Souza de Moraes
+Turma de Desenvolvimento de Sistemas - SENAI Otacílio Costa
+Período noturno
 
-**Aluno:** [João Vitor Souza de Moraes]  
-**Turma:** [Técnico em Desenvolvimento de Sistemas / Programação de Aplicativos]
+Este sistema é um almoxarifado comum com todas as principais funções de um controle de estoque.
 
-Sistema em Python para controle de estoque, gerenciamento de usuários e fluxo de aprovação de solicitações de compra.
+Pastas:
+- api/ - leitura do token e erros da API
+- produtos/ - classes, repositório, serviço e rotas do estoque
+- usuarios/ - papéis, usuário, controle de acesso (login com token), repositório, serviço e rotas
+- solicitacoes/ - a solicitação de compra, com repositório, serviço e rotas
+- testes/ - os testes de cada parte do sistema
 
-## Estrutura do Projeto
+Como subir a API:
 
-* `produtos/` — Cadastro e controle de saldo de itens do estoque.
-* `usuarios/` — Gerenciamento de usuários, perfis e permissões de acesso.
-* `solicitacoes/` — Controle do ciclo de vida das solicitações de compra (abertura, aprovação, andamento e cancelamento).
-* `testes/` — Scripts automatizados de validação das regras de negócio.
+    pip install -r requirements.txt
+    uvicorn main:app --reload
 
-## Como rodar os testes
+Como rodar os testes:
 
-No terminal, na pasta raiz do projeto, execute:
-
-```bash
-python -m testes.teste_solicitacao
+    python -m testes.teste_almoxarifado
+    python -m testes.teste_usuario
+    python -m testes.teste_controle_acesso
+    python -m testes.teste_solicitacao
+    python -m testes.teste_api
